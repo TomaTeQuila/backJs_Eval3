@@ -1,28 +1,25 @@
-# Backend 1 - User Service
+# Backend 1 — User Service
 
-Backend en Node.js (JavaScript) para gestión de usuarios con base de datos MySQL.
+API REST en Node.js para gestión de usuarios. Puerto 8081, base de datos MySQL.
 
-## Características
+Al arrancar crea la tabla `users` automáticamente y agrega un usuario por defecto: `admin` / `admin123`.
 
-- API REST para gestión de usuarios
-- Registro de usuarios con validación
-- Base de datos MySQL
-- Configuración vía archivo .env
+## Endpoints
 
-## Requisitos
+| Método | Ruta | Descripción |
+|--------|------|-------------|
+| POST | `/api/users/register` | Registrar usuario nuevo |
+| GET | `/api/users` | Listar todos los usuarios |
+| GET | `/api/users/:id` | Obtener usuario por ID |
+| GET | `/api/users/username/:username` | Obtener usuario por username |
+| DELETE | `/api/users/:id` | Eliminar usuario |
 
-- Node.js 18 o superior
-- MySQL 8.0 o superior
-- npm
+El registro espera `username`, `email` y `password` (mínimo 6 caracteres).
 
-## Configuración
+## Variables de entorno
 
-1. Copiar el archivo de ejemplo:
-```bash
-cp .env.example .env
-```
+Crea un `.env` en la raíz:
 
-2. Editar `.env` con sus credenciales de MySQL:
 ```
 DB_HOST=localhost
 DB_PORT=3306
@@ -32,48 +29,32 @@ DB_NAME=users_db
 PORT=8081
 ```
 
-3. Crear la base de datos en MySQL:
-```sql
-CREATE DATABASE users_db;
-```
-
-## Instalación
+## Correr local
 
 ```bash
 npm install
-```
-
-## Ejecutar
-
-```bash
 npm start
 ```
 
-Para desarrollo con auto-reload:
+## Docker
+
 ```bash
-npm run dev
+docker build -t backjs-eval3 .
+docker run -p 8081:8081 --env-file .env backjs-eval3
 ```
 
-El servidor iniciará en el puerto 8081.
+## CI/CD
 
-## Endpoints
+Cada push a `main` construye la imagen, la sube a ECR y fuerza un nuevo deploy en ECS via `.github/workflows/deploy.yml`.
 
-- `POST /api/users/register` - Registrar nuevo usuario
-- `GET /api/users` - Obtener todos los usuarios
-- `GET /api/users/{id}` - Obtener usuario por ID
-- `GET /api/users/username/{username}` - Obtener usuario por username
-- `DELETE /api/users/{id}` - Eliminar usuario
+Secrets necesarios en el repositorio de GitHub:
 
-## Ejemplo de Uso
-
-Registrar usuario:
-```bash
-curl -X POST http://localhost:8081/api/users/register \
-  -H "Content-Type: application/json" \
-  -d '{"username":"juan","email":"juan@example.com","password":"123456"}'
 ```
-
-Obtener usuarios:
-```bash
-curl http://localhost:8081/api/users
+AWS_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY
+AWS_SESSION_TOKEN
+AWS_REGION
+ECR_REPOSITORY_BACKJS
+ECS_CLUSTER
+ECS_SERVICE_BACKJS
 ```
